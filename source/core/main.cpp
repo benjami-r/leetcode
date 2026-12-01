@@ -1,7 +1,7 @@
-void proba();
+void proba1();
 
 int main(void) {
-  proba();
+  proba1();
 
   return 0;
 }

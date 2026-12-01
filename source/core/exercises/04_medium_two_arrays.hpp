@@ -28,47 +28,34 @@ int idR(int size) {
 }
 
 int sum(std::vector<int> &n1,std::vector<int> &n2,  int s1,int s2,  int b1=0,int e1=0,  int depth=1) {
-  //b1,e1 - сколько отбросили в начале/конце n1 (соответственно, конце/начале n2)
-  assert(s1>=0 && s2>=0 && b1>=0 && e1>=0);
-  int w1=s1-b1-e1, w2=s2-b1-e1;
-  assert(w1>=0 && w2>=0);
-  int l1=idL(w1)+b1, r1=idR(w1)+b1, l2=idL(w2)+e1, r2=idR(w2)+e1;
+  int w1, w2;
+  int l1, r1, l2, r2;
+  start:
+  w1=s1-b1-e1, w2=s2-b1-e1;
+  l1=idL(w1)+b1, r1=idR(w1)+b1, l2=idL(w2)+e1, r2=idR(w2)+e1;
   //pvs(n1,n2, s1,s2, b1,e1, w1,w2, l1,l2,r1,r2); echoln("depth={}",depth);
-  if( w1 &&  w2){ //echoln("■: w1 &&  w2"); //■
-    if(L1 > R2) {e1=s1-r1+1; return sum(n1,n2,s1,s2,b1,e1,depth+1);}
-    if(L2 > R1) {b1=l1;      return sum(n1,n2,s1,s2,b1,e1,depth+1);}
+  if(w1 && w2){            //■
+    if(L1 > R2) {e1=s1-r1+1; goto start;}//return sum(n1,n2,s1,s2,b1,e1,depth+1);}
+    if(L2 > R1) {b1=l1;      goto start;}//return sum(n1,n2,s1,s2,b1,e1,depth+1);}
     return (L1>L2?L1:L2) + (R1<R2?R1:R2);
-  }else if(!w1 &&  w2){ //echo("▲: !w1 &&  w2"); //▲
-    if(!b1 && !e1){ //echoln(", !b1 && !e1"); 
-      return L2 + R2; 
-    }
-    if(b1 && e1){ //echo("b1 && e1"); 
-      l1=b1; r1=b1+1; //echoln(", L1={},L2={},R1={},R2={}",L1,L2,R1,R2); 
-      return (L1>L2?L1:L2) + (R1<R2?R1:R2);
-    }
-    else  if(b1){ //echo("b1");       
-      l1=b1; //echoln(", L1={},L2={}, R2={}",L1,L2, R2); 
-      return (L1>L2?L1:L2) + R2;
-    }
-    else        { //echo("e1");  
-      r1=s1-e1+1; //echoln(", L2={}, R1={},R2={}",L2, R1,R2); 
-      return L2 + (R1<R2?R1:R2);
-    }
-  }else if( w1 && !w2){ //echoln("▼:  w1 && !w2"); //▼
-    assert(false); //return L1 + R1;
-  }else{ //               echoln("|: !w1 && !w2");//|
-    if(b1 && e1){ //echo("b1 && e1"); 
+  }else if(!w1 && w2){     //▲
+    if( b1 &&  e1) { l1=b1; r1=b1+1; return (L1>L2?L1:L2) + (R1<R2?R1:R2); }
+    if( b1       ) { l1=b1;          return (L1>L2?L1:L2) + R2; }
+    if( e1       ) { r1=s1-e1+1;     return L2 + (R1<R2?R1:R2); }
+    //if(!b1 && !e1) 
+                   {                 return L2 + R2; }
+  // }else if( w1 && !w2){ //▼
+  //   assert(false); //return L1 + R1;
+  }else{ //"!w1 && !w2");  //|
+    if(b1 && e1){
       l1=b1; r1=b1+1; l2=e1; r2=e1+1; 
-    } else  if(b1){ //echo("b1");       
+    }else if(b1){      
       l1=s1; r1=s1;   l2=1;  r2=1;
-    } else { //echo("e1");       
+    }else{      
       l1=1;  r1=1;    l2=s2; r2=s2;
     }
-    //echoln(", L1={},L2={},R1={},R2={}",L1,L2,R1,R2);
     return (L1>L2?L1:L2) + (R1<R2?R1:R2);
   }
-
-  return 0;
 }
 
 public:

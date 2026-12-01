@@ -4,105 +4,66 @@
 //- - - - - - - - - - - - proba
 #define ECHO
 #include "sys.hpp"
-//============================= //Приоритеты и правила группировки операторов - Дейтел:164
-
+//============================= //Приоритеты операторов - Дейтел:164
+#include "my02_if_num_enable.hpp"
 #include <vector>
-#include "04_medium_two_arrays.hpp"
 #include <random>  //новый
-#include <algorithm>
+#include <algorithm> //sort
+#include <utility> //pair
 
+//= = = = = = = = = = = = = = = random & other tools
 std::random_device rd;  // Источник энтропии
 std::mt19937 gen(rd()); // Генератор "Вихрь Мерсенна"
-std::uniform_int_distribution<int> distSize(       0,    1000); // Диапазон включительно
-std::uniform_int_distribution<int> distItem(-1000000, 1000000); // Диапазон включительно
+std::uniform_int_distribution<int> distribSize(  2,  10); // Распределение размера массива включительно
+std::uniform_int_distribution<int> distribItem(-10, +10); // Распределение значений массива включительно
+//std::vector<int> nums;
+//size=distSize(gen);
+//for(int i=0; i<size; ++i){nums.push_back(distItem(gen));}
+//nums.reserve(size);
+//nums.insert(nums.end(), nums1.begin(), nums1.end()); //добавить nums1 в nums
+//std::sort(nums.begin(), nums.end());
+//nums.clear();
 
-void proba() {
-  echoln("PROBA");
+//= = = = = = = = = = = = = = = proba
+void proba1() {
+  echoln("PROBA 1");
 
   Solution sol;
 
   {
-    int TESTS = 1000000;
-    std::vector<int> nums1;
-    std::vector<int> nums2;
+    int TESTS=10; //задаем - сколько генерим тестов
+    int test=0, ok=0, bad=0, size;
     std::vector<int> nums;
-    int size1=0, size2=0;
-
-    int test=0, ok=0, bad=0;
     while(TESTS--){
       ++test;
-      do{
-        size1=distSize(gen);
-        size2=distSize(gen);
-      }while(!size1 && !size2);
-      for(int i=0; i<size1; ++i){nums1.push_back(distItem(gen));}
-      for(int i=0; i<size2; ++i){nums2.push_back(distItem(gen));}
-      std::sort(nums1.begin(), nums1.end());
-      std::sort(nums2.begin(), nums2.end());
-      double res = sol.findMedianSortedArrays(nums1, nums2);
-
-      //check:
-      nums.reserve(size1 + size2);
-      nums.insert(nums.end(), nums1.begin(), nums1.end());
-      nums.insert(nums.end(), nums2.begin(), nums2.end());
+      size=distribSize(gen);
+      for(int i=0; i<size; ++i){ nums.push_back(distribItem(gen)); }
       std::sort(nums.begin(), nums.end());
-      int size = nums.size();
-      assert(size == size1+size2);
-      int left = size/2 + size%2;
-      int right = size/2 + 1;
-      double d = (nums[left-1] + nums[right-1]) / 2.0;
-      echoln("############################## test #{:6}: size1={:4}, size2={:4} ... {}",test, size1,size2, res==d?(ok++,"Ok"):(bad++,"BAD"));
+
+      //std::uniform_int_distribution<int> distTarget(0, size-1);
+      int target = distribItem(gen);
+
+      echo("=== TEST {:3}. Task: [", test); char delim[]{'\0','\0'}; for(auto e:nums){echo("{}{}",delim,e);delim[0]=',';} echo("], target={} : ",target);
       
-      nums1.clear(); nums2.clear(); nums.clear();
+      Solution::Pair p = sol.result(nums, target); //{id found or -1, found num}
+      
+      //check:
+      bool flEnable=false, flOk = false;
+      for(int i=0; i<size; ++i){ if(nums[i]==target){flEnable=true; break;} }
+      if( (flEnable && p.id1>-1 && p.id2==target)  ||  (!flEnable && p.id1==-1) ) flOk=true;
+
+      if(flOk) {++ok;} else {++bad;}
+      echoln("res={},{} - {} (ok={}, bad={}).",p.id1, p.id2, flOk?"Ok":"Bad", ok,bad);
+      nums.clear();
     }
-    echoln("############################## tests={}, {} Ok, {} Bad", test,ok,bad);
-}
 
-//----------------------------------------------------------
-
-  /*
-  {
-    double d=0;
-    std::vector<int> nums1;
-    std::vector<int> nums2;
-    nums1.insert(nums1.end(),{0,1,2,95});
-    nums2.insert(nums2.end(),{1,3,60,70,80,90,100,101,102,103});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{0,1,3,60,70,80,90,100,101,102});
-    nums2.insert(nums2.end(),{0,1,2,5,8,12,14,60,90,95});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{1,3,60,70,80,90,100,101,102,103});
-    nums2.insert(nums2.end(),{0,1,2,5,8,12,14,60,90,95,110,111});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{1,3,60,70,80,90,100,101,102});
-    nums2.insert(nums2.end(),{0,1,2,5,8,12,14,60,90,95,110,111});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{1,3,60,70,80,90,100,101,102,103});
-    nums2.insert(nums2.end(),{1,2,5,8,12,14,60,90,95,110,111});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{1,3,60,70,80,90,100,101,102});
-    nums2.insert(nums2.end(),{1,2,5,8,12,14,60,90,95,110,111});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{2});
-    nums2.insert(nums2.end(),{1,3,5});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{4});
-    nums2.insert(nums2.end(),{1,3,5});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{});
-    nums2.insert(nums2.end(),{1});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-    nums1.insert(nums1.end(),{1,3});
-    nums2.insert(nums2.end(),{2,4,5});
-    d+=sol.findMedianSortedArrays(nums1, nums2); nums1.clear(); nums2.clear();
-
-    echo("d={}",d);//d=381.5
+    //echoln("############################## tests={}, {} Ok, {} Bad", test,ok,bad);
   }
-  */
+
 }
 
-//- - - - - - - - - - - -
-//= = = = = = = = = = = = = = =
+//- - - - - - - - - - - - 
+//= = = = = = = = = = = = = = = 
 
 //- - - - - - - - - - - -
 // #pragma GCC diagnostic pop
